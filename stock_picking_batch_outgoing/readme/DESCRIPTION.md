@@ -1,11 +1,23 @@
-This module allows to display an outgoing batch in origin pickings on
-multiroute warehouse management.
+This module plans on every transfer of a multi-step delivery the batch
+transfer its delivery order will leave in (*Batch Outgoing*).
 
-In this way we can view intermediate picking by the outgoing batch
-picking created.
+Since 18.0 the delivery steps after the first one are chained with push
+rules: the delivery order only exists once the preparation is done, so it
+cannot be put in a batch beforehand. With this module the outgoing batch
+is set on the preparation transfers instead:
 
-![Outgoing pickings in
-batch](https://raw.githubusercontent.com/OCA/stock-logistics-workflow/15.0/stock_batch_picking/static/picking_outgoing_batch_list.png)
+- Setting it on a transfer sets it on every open transfer of the same
+  procurement group (the whole sale order goes in one truck).
+- Transfers created later by push rules take the outgoing batch of the
+  transfers they come from, and a delivery order goes into that batch as
+  soon as it is created, while the batch is draft or in progress.
+- Backorders of preparations keep it. Backorders of delivery orders do
+  not: they are planned again by hand.
+- A delivery order validated alone stays in its outgoing batch, so the
+  batch keeps the whole load until it is done.
+- Adding a delivery order to a batch by hand (as with pull rules) plans
+  its whole procurement group in that batch, and taking it out removes
+  the plan.
 
-![Pick pickings in outgoing
-batch](https://raw.githubusercontent.com/OCA/stock-logistics-workflow/15.0/stock_batch_picking/static/picking_pick_batch.png)
+The outgoing batch is shown on the transfer form, list and kanban card,
+and the batch form has a button with the planned transfers.

@@ -1,7 +1,3 @@
-.. image:: https://odoo-community.org/readme-banner-image
-   :target: https://odoo-community.org/get-involved?utm_source=readme
-   :alt: Odoo Community Association
-
 ============================
 Stock picking batch outgoing
 ============================
@@ -17,7 +13,7 @@ Stock picking batch outgoing
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fstock--logistics--workflow-lightgray.png?logo=github
@@ -32,23 +28,58 @@ Stock picking batch outgoing
 
 |badge1| |badge2| |badge3| |badge4| |badge5|
 
-This module allows to display an outgoing batch in origin pickings on
-multiroute warehouse management.
+This module plans on every transfer of a multi-step delivery the batch
+transfer its delivery order will leave in (*Batch Outgoing*).
 
-In this way we can view intermediate picking by the outgoing batch
-picking created.
+Since 18.0 the delivery steps after the first one are chained with push
+rules: the delivery order only exists once the preparation is done, so
+it cannot be put in a batch beforehand. With this module the outgoing
+batch is set on the preparation transfers instead:
 
-|Outgoing pickings in batch|
+- Setting it on a transfer sets it on every open transfer of the same
+  procurement group (the whole sale order goes in one truck).
+- Transfers created later by push rules take the outgoing batch of the
+  transfers they come from, and a delivery order goes into that batch as
+  soon as it is created, while the batch is draft or in progress.
+- Backorders of preparations keep it. Backorders of delivery orders do
+  not: they are planned again by hand.
+- A delivery order validated alone stays in its outgoing batch, so the
+  batch keeps the whole load until it is done.
+- Adding a delivery order to a batch by hand (as with pull rules) plans
+  its whole procurement group in that batch, and taking it out removes
+  the plan.
 
-|Pick pickings in outgoing batch|
-
-.. |Outgoing pickings in batch| image:: https://raw.githubusercontent.com/OCA/stock-logistics-workflow/15.0/stock_batch_picking/static/picking_outgoing_batch_list.png
-.. |Pick pickings in outgoing batch| image:: https://raw.githubusercontent.com/OCA/stock-logistics-workflow/15.0/stock_batch_picking/static/picking_pick_batch.png
+The outgoing batch is shown on the transfer form, list and kanban card,
+and the batch form has a button with the planned transfers.
 
 **Table of contents**
 
 .. contents::
    :local:
+
+Usage
+=====
+
+1. Create the batch transfers of the day for the delivery orders (for
+   example one per truck route), in draft.
+2. In the list of transfers to prepare, show the column *Batch
+   Outgoing*, select the transfers and set the batch in the column
+   (multi-edit), or set it on the transfer form.
+3. The *Planned* button of the batch lists the transfers of every step
+   planned in it.
+4. When a preparation is validated, its delivery order is created in
+   that batch.
+5. The batch stays open while transfers planned in it have not created
+   their delivery orders yet, even if every delivery order already in it
+   is done or was moved to another batch.
+
+Changing the batch of any transfer of an order moves the whole order:
+its open transfers, its preparations already done and its delivery
+orders. Delivery orders of other outgoing operation types go in the same
+batch. The internal steps of a receipt (from the input location to
+stock) are not planned, even when they bring goods bought for the order.
+A wave does not change the planned batch. A delivery order that is a
+backorder of a shipped one is not planned again: plan it by hand.
 
 Bug Tracker
 ===========
@@ -93,10 +124,13 @@ promote its widespread use.
 .. |maintainer-sergio-teruel| image:: https://github.com/sergio-teruel.png?size=40px
     :target: https://github.com/sergio-teruel
     :alt: sergio-teruel
+.. |maintainer-carlosdauden| image:: https://github.com/carlosdauden.png?size=40px
+    :target: https://github.com/carlosdauden
+    :alt: carlosdauden
 
-Current `maintainer <https://odoo-community.org/page/maintainer-role>`__:
+Current `maintainers <https://odoo-community.org/page/maintainer-role>`__:
 
-|maintainer-sergio-teruel| 
+|maintainer-sergio-teruel| |maintainer-carlosdauden| 
 
 This module is part of the `OCA/stock-logistics-workflow <https://github.com/OCA/stock-logistics-workflow/tree/18.0/stock_picking_batch_outgoing>`_ project on GitHub.
 
